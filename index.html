@@ -648,4 +648,892 @@
     .modal-title {
       margin: 2px 0 0;
       font-size: 18px;
-      font-
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+    }
+    .url-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      color: #ffffff;
+      outline: none;
+    }
+    .url-input:focus {
+      border-color: var(--gold);
+    }
+    .field-help {
+      margin: 8px 0 0;
+      font-size: 11px;
+      color: var(--ink-sub);
+      line-height: 1.55;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: var(--gold);
+      color: #111216;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      border-radius: 14px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background: var(--gold);
+      color: #111216;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden { display: none !important; }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinning { animation: spinSlow 0.9s linear infinite; }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <img
+          id="brandIconImg"
+          src=""
+          alt="YUTAI FOLIO"
+          class="brand-icon"
+        />
+        <div>
+          <p class="brand-eyebrow">Layered Wallet</p>
+          <h1 class="font-mincho brand-title">YUTAI FOLIO</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="syncBtn" type="button" aria-label="最新データに同期" title="最新データに同期" class="icon-btn">
+          <svg id="syncIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button id="settingsBtn" type="button" aria-label="GAS連携設定" title="GAS連携設定" class="icon-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="source-banner">
+      <span class="source-label">
+        <span id="sourceDot" class="dot dot-sample"></span>
+        <span id="sourceText">サンプルデータ表示中</span>
+      </span>
+      <span id="updatedAtText">デモ</span>
+    </div>
+
+    <section id="heroContainer" class="wallet-hero"></section>
+
+    <section class="controls-row">
+      <div class="search-wrap">
+        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="銘柄・優待内容で検索..."
+          class="search-input"
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" type="button" aria-label="検索をクリア" class="clear-search-btn hidden">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <button id="sortBtn" type="button" class="sort-btn">
+        <svg width="14" height="14" style="color: var(--gold);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+        </svg>
+        <span id="sortLabel">期限順</span>
+      </button>
+    </section>
+
+    <nav class="segmented-tabs" id="categoryTabs" aria-label="表示種別">
+      <button type="button" data-category="all" class="seg-tab active">すべて</button>
+      <button type="button" data-category="money" class="seg-tab">金額で表示</button>
+      <button type="button" data-category="count" class="seg-tab">枚数で表示</button>
+    </nav>
+
+    <nav class="subcat-nav" id="subcatNav" aria-label="カテゴリ絞り込み"></nav>
+
+    <div id="sectionsContainer"></div>
+
+    <div id="emptyState" class="hidden empty-state">
+      <p class="font-mincho" style="margin:0 0 4px;font-size:15px;">該当する優待がありません</p>
+      <p style="margin:0;font-size:12px;color:var(--ink-sub);">検索ワードや表示タブを切り替えてみてください</p>
+    </div>
+  </main>
+
+  <button id="scrollTopBtn" type="button" aria-label="トップへ戻る" class="scroll-top-btn">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <p class="brand-eyebrow">Connection</p>
+          <h2 id="modalTitle" class="font-mincho modal-title">GAS連携設定</h2>
+        </div>
+        <button id="closeSettingsBtn" type="button" aria-label="閉じる" class="close-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <label for="gasUrlInput" class="field-label">GAS ウェブアプリURL</label>
+        <input
+          id="gasUrlInput"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="url-input"
+        />
+        <p class="field-help">
+          スプレッドシートの「★優待管理」形式（H/N/S/R行タイプ）の全データを自動で読み込みます。同期したデータは端末内にキャッシュされ、次回起動時も即座に表示されます。
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveGasBtn" type="button" class="btn-primary">保存してスプレッドシートから全件読み込む</button>
+        <button id="useSampleBtn" type="button" class="btn-secondary">サンプルデータに戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // ==========================================
+      // 家族共有用：下の '' の中にGASのウェブアプリURLを貼り付けると、
+      // 共有された全員が設定なしで最初からスプレッドシートと連携できます
+      // ==========================================
+      const DEFAULT_GAS_URL = '';
+
+      const STORAGE_GAS_URL = 'yutai_folio_gas_url_v1';
+      const STORAGE_CACHE = 'yutai_folio_cache_v1';
+
+      function getTodayDate() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      function formatDateStr(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}/${m}/${d}`;
+      }
+
+      function addDays(base, days) {
+        const d = new Date(base);
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function getSampleItems() {
+        const today = getTodayDate();
+        return [
+          { item: 'コロワイド', category: '優待券', kind: 'money', numericValue: 2566, unit: '円', deadline: formatDateStr(addDays(today, 35)), deadlineTs: addDays(today, 35).getTime(), diffDays: 35, note: '' },
+          { item: 'トリドールHD', category: '優待券', kind: 'money', numericValue: 556, unit: '円', deadline: formatDateStr(addDays(today, 35)), deadlineTs: addDays(today, 35).getTime(), diffDays: 35, note: 'カード②' },
+          { item: 'I-ne', category: 'QUOカードPAY', kind: 'money', numericValue: 17562, unit: '円', deadline: formatDateStr(addDays(today, 220)), deadlineTs: addDays(today, 220).getTime(), diffDays: 220, note: '' },
+          { item: 'INPEX', category: 'クオカード等', kind: 'money', numericValue: 21000, unit: '円', deadline: '期限なし', deadlineTs: Number.MAX_SAFE_INTEGER, diffDays: 9999, note: 'カード5枚' },
+          { item: 'VJAギフト券', category: '商品券', kind: 'money', numericValue: 5000, unit: '円', deadline: '期限なし', deadlineTs: Number.MAX_SAFE_INTEGER, diffDays: 9999, note: '※株主優待' },
+          { item: 'ミニストップ', category: '割引・引換券', kind: 'count', numericValue: 2, unit: '枚', deadline: formatDateStr(addDays(today, 4)), deadlineTs: addDays(today, 4).getTime(), diffDays: 4, note: 'ソフトクリーム商品無料引換券' },
+          { item: '極楽湯', category: '割引・引換券', kind: 'count', numericValue: 6, unit: '枚', deadline: formatDateStr(addDays(today, 4)), deadlineTs: addDays(today, 4).getTime(), diffDays: 4, note: '入場優待券' }
+        ];
+      }
+
+      const state = {
+        gasUrl: '',
+        items: [],
+        categoryOrder: [],
+        collapsedCats: {},
+        category: 'all',
+        subCategory: 'all',
+        sortBy: 'deadline',
+        search: '',
+        isSample: true,
+        isSyncing: false,
+        sheetUpdatedText: '',
+        updatedAt: ''
+      };
+
+      function safeGetStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function parseDeadline(raw) {
+        if (!raw) return null;
+        const str = String(raw).trim().replace(/年|月/g, '/').replace(/日/g, '');
+        const parsed = new Date(str);
+        if (isNaN(parsed.getTime())) return null;
+        return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+      }
+
+      function getDiffDays(deadlineDate) {
+        if (!deadlineDate) return 9999;
+        const today = getTodayDate();
+        return Math.round((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      function cleanCategoryName(raw) {
+        return String(raw || '').replace(/^■\s*/, '').replace(/[\s ]+\d+件.*$/, '').trim() || 'その他';
+      }
+
+      function parseNumber(val) {
+        if (typeof val === 'number' && !isNaN(val)) return val;
+        const num = Number(String(val || '').replace(/[^\d.-]/g, ''));
+        return isNaN(num) ? 0 : num;
+      }
+
+      function extractCategoryOrder(items) {
+        const order = [];
+        items.forEach(item => {
+          if (!order.includes(item.category)) order.push(item.category);
+        });
+        return order;
+      }
+
+      function detectMarkerColumnIndex(rawData) {
+        const counts = {};
+        const sampleLimit = Math.min(rawData.length, 60);
+        for (let i = 0; i < sampleLimit; i++) {
+          const vals = Object.values(rawData[i]);
+          for (let col = 2; col < vals.length; col++) {
+            const v = String(vals[col] ?? '').trim().toUpperCase();
+            if (v === 'H' || v === 'N' || v === 'S' || v === 'R') {
+              counts[col] = (counts[col] || 0) + 1;
+            }
+          }
+        }
+        let bestCol = -1, bestCount = 0;
+        Object.keys(counts).forEach(k => {
+          if (counts[k] > bestCount) { bestCount = counts[k]; bestCol = Number(k); }
+        });
+        return bestCount >= 2 ? bestCol : -1;
+      }
+
+      function parseGasPayload(rawData) {
+        if (!Array.isArray(rawData) || rawData.length === 0) return { items: [], sheetUpdatedText: '' };
+        const typeIdx = detectMarkerColumnIndex(rawData);
+
+        if (typeIdx === -1) {
+          const flatItems = rawData.map(row => {
+            const vals = Object.values(row);
+            const itemName = row['項目'] ?? row['優待'] ?? row['銘柄'] ?? row['名称'] ?? vals[0] ?? '名称未設定';
+            const rawDeadline = row['期限'] ?? row['有効期限'] ?? row['期日'] ?? vals[2] ?? '';
+            const explicitCount = row['枚数'] ?? row['回数'] ?? row['数量'];
+            const rawAmount = row['金額'] ?? row['価値'] ?? row['価格'] ?? vals[1] ?? 0;
+
+            let kind = 'money', numericValue = 0, unit = '円';
+            if (explicitCount !== undefined && explicitCount !== null && String(explicitCount).trim() !== '') {
+              kind = 'count'; numericValue = parseNumber(explicitCount); unit = '枚';
+            } else {
+              const strVal = String(rawAmount).trim();
+              numericValue = parseNumber(strVal);
+              const m = strVal.match(/(枚|回|本|冊|個|点|名)/);
+              if (m) { kind = 'count'; unit = m[1]; }
+            }
+            const dObj = parseDeadline(rawDeadline);
+            return {
+              item: String(itemName).trim(),
+              category: kind === 'money' ? '金額の優待' : '枚数の優待',
+              kind, numericValue, unit,
+              deadline: dObj ? formatDateStr(dObj) : (String(rawDeadline).trim() || '期限なし'),
+              deadlineTs: dObj ? dObj.getTime() : Number.MAX_SAFE_INTEGER,
+              diffDays: dObj ? getDiffDays(dObj) : 9999,
+              note: ''
+            };
+          });
+          return { items: flatItems, sheetUpdatedText: '' };
+        }
+
+        const items = [];
+        let currentCategory = '優待';
+        let currentItem = null;
+        let sheetUpdatedText = '';
+
+        rawData.forEach(row => {
+          const cols = Object.values(row);
+          const colName = String(cols[typeIdx - 2] ?? '').trim();
+          const colDisp = String(cols[typeIdx - 1] ?? '').trim();
+          const colType = String(cols[typeIdx] ?? '').trim().toUpperCase();
+          const colDate = cols[typeIdx + 1];
+          const colMoney = cols[typeIdx + 2];
+          const colCount = cols[typeIdx + 3];
+
+          if (!colType && colName.startsWith('更新 ')) {
+            sheetUpdatedText = colName.replace(/（.*?）/g, '').trim();
+            return;
+          }
+          if (colType === 'H') {
+            currentCategory = cleanCategoryName(colName);
+            currentItem = null;
+            return;
+          }
+          if (colType === 'N') {
+            let kind = 'money', numericValue = 0, unit = '円';
+            const fStr = String(colMoney ?? '').trim();
+            const gStr = String(colCount ?? '').trim();
+
+            if (gStr !== '' && parseNumber(gStr) > 0) {
+              kind = 'count'; numericValue = parseNumber(gStr); unit = '枚';
+            } else if (fStr !== '') {
+              kind = 'money'; numericValue = parseNumber(fStr); unit = '円';
+            } else if (colDisp.includes('枚')) {
+              kind = 'count'; numericValue = parseNumber(colDisp); unit = '枚';
+            } else {
+              kind = 'money'; numericValue = parseNumber(colDisp); unit = '円';
+            }
+
+            const dObj = parseDeadline(colDate);
+            currentItem = {
+              item: colName || '名称未設定',
+              category: currentCategory,
+              kind, numericValue, unit,
+              deadline: dObj ? formatDateStr(dObj) : '期限なし',
+              deadlineTs: dObj ? dObj.getTime() : Number.MAX_SAFE_INTEGER,
+              diffDays: dObj ? getDiffDays(dObj) : 9999,
+              note: ''
+            };
+            items.push(currentItem);
+            return;
+          }
+          if (colType === 'S' && currentItem) {
+            const cleanedS = colName
+              .replace(/^\d{4}\/\d{1,2}\/\d{1,2}まで（あと\d+日）/, '')
+              .replace(/^期限なし[\s ]*/, '')
+              .trim();
+            if (cleanedS) currentItem.note = currentItem.note ? `${currentItem.note} / ${cleanedS}` : cleanedS;
+            return;
+          }
+          if (colType === 'R' && currentItem && colName) {
+            if (!currentItem.note) currentItem.note = colName;
+            else if (currentItem.note.length >= 14 && !colName.startsWith('※') && !colName.startsWith('カード')) currentItem.note += colName;
+            else currentItem.note += ' / ' + colName;
+          }
+        });
+        return { items, sheetUpdatedText };
+      }
+
+      function refreshRelativeDates(items) {
+        items.forEach(entry => {
+          if (entry.deadline && entry.deadline !== '期限なし') {
+            const dObj = parseDeadline(entry.deadline);
+            if (dObj) {
+              entry.deadlineTs = dObj.getTime();
+              entry.diffDays = getDiffDays(dObj);
+            }
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function renderHero() {
+        const container = document.getElementById('heroContainer');
+        let moneySum = 0, moneyCount = 0, ticketSum = 0, ticketItems = 0;
+        const catTotals = new Map();
+
+        state.items.forEach(entry => {
+          if (entry.diffDays < 0) return;
+          if (entry.kind === 'money') { moneySum += entry.numericValue; moneyCount += 1; }
+          else { ticketSum += entry.numericValue; ticketItems += 1; }
+
+          if (!catTotals.has(entry.category)) {
+            catTotals.set(entry.category, { name: entry.category, kind: entry.kind, sum: 0, count: 0 });
+          }
+          const c = catTotals.get(entry.category);
+          c.sum += entry.numericValue;
+          c.count += 1;
+        });
+
+        const catList = state.categoryOrder.map(name => catTotals.get(name)).filter(Boolean);
+        const passesHtml = catList.map((cat, idx) => {
+          const valStr = cat.kind === 'money'
+            ? `¥${cat.sum.toLocaleString('ja-JP')}`
+            : `${cat.sum.toLocaleString('ja-JP')}枚`;
+          const isSel = state.subCategory === cat.name ? 'is-selected' : '';
+          return `
+            <div class="wallet-pass wallet-pass-${idx % 5} ${isSel}" data-wallet-cat="${escapeHtml(cat.name)}">
+              <div class="pass-left">
+                <div class="pass-name">${escapeHtml(cat.name)}</div>
+                <div class="pass-meta">${cat.count}件の保有パス</div>
+              </div>
+              <div class="pass-val font-num">${valStr}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="wallet-summary-bar">
+            <div>
+              <div class="wallet-label">使える残高合計</div>
+              <div class="wallet-big-money font-num">¥${moneySum.toLocaleString('ja-JP')}</div>
+            </div>
+            <div class="wallet-right-meta">
+              <div class="wallet-big-tickets">${ticketSum.toLocaleString('ja-JP')}枚 割引・引換</div>
+              <div class="wallet-total-count">全 ${moneyCount + ticketItems} 件</div>
+            </div>
+          </div>
+          <div class="wallet-deck">${passesHtml}</div>
+          <div class="wallet-hint">${state.subCategory === 'all' ? 'パスのタップで種別を絞り込み' : `「${escapeHtml(state.subCategory)}」を表示中（再タップで解除）`}</div>
+        `;
+      }
+
+      function renderSourceBanner() {
+        const dot = document.getElementById('sourceDot');
+        const text = document.getElementById('sourceText');
+        const updated = document.getElementById('updatedAtText');
+
+        if (state.isSyncing) {
+          dot.className = 'dot dot-syncing';
+          text.textContent = '最新データを同期中...';
+          return;
+        }
+        if (state.isSample) {
+          dot.className = 'dot dot-sample';
+          text.textContent = 'サンプル表示中（歯車からGAS連携で全件同期）';
+          updated.textContent = 'デモ';
+        } else {
+          dot.className = 'dot dot-live';
+          text.textContent = 'スプレッドシート連携中';
+          updated.textContent = state.sheetUpdatedText || (state.updatedAt ? `更新: ${state.updatedAt}` : '同期済');
+        }
+      }
+
+      function renderSubCategories() {
+        const nav = document.getElementById('subcatNav');
+        const relevantItems = state.items.filter(entry => state.category === 'all' || entry.kind === state.category);
+        const catCounts = new Map();
+
+        state.categoryOrder.forEach(c => {
+          const count = relevantItems.filter(e => e.category === c).length;
+          if (count > 0) catCounts.set(c, count);
+        });
+
+        if (catCounts.size <= 1) {
+          nav.innerHTML = '';
+          nav.classList.add('hidden');
+          state.subCategory = 'all';
+          return;
+        }
+
+        nav.classList.remove('hidden');
+        if (state.subCategory !== 'all' && !catCounts.has(state.subCategory)) state.subCategory = 'all';
+
+        const allBtn = `<button type="button" data-subcat="all" class="subcat-pill ${state.subCategory === 'all' ? 'active' : ''}">すべて <span class="subcat-num">${relevantItems.length}</span></button>`;
+        const catBtns = Array.from(catCounts.entries()).map(([c, cnt]) =>
+          `<button type="button" data-subcat="${escapeHtml(c)}" class="subcat-pill ${state.subCategory === c ? 'active' : ''}">${escapeHtml(c)} <span class="subcat-num">${cnt}</span></button>`
+        ).join('');
+        nav.innerHTML = allBtn + catBtns;
+      }
+
+      function renderItemCard(entry) {
+        const isExpired = entry.diffDays < 0;
+        const isUrgent = !isExpired && entry.diffDays <= 30;
+        const isSoon = !isExpired && !isUrgent && entry.diffDays <= 90;
+
+        let statusBadge = '';
+        if (isExpired) statusBadge = '<span class="badge-exp">期限切れ</span>';
+        else if (isUrgent) statusBadge = `<span class="badge-urgent">あと${entry.diffDays}日</span>`;
+        else if (isSoon) statusBadge = `<span class="badge-soon">あと${entry.diffDays}日</span>`;
+
+        const kindClass = entry.kind === 'money' ? 'kind-money' : 'kind-count';
+        const expClass = isExpired ? 'item-expired' : '';
+        const valHtml = entry.kind === 'money'
+          ? `¥${entry.numericValue.toLocaleString('ja-JP')}`
+          : `${entry.numericValue.toLocaleString('ja-JP')}<span class="item-unit">${escapeHtml(entry.unit)}</span>`;
+        const noteHtml = entry.note ? `<p class="item-note">${escapeHtml(entry.note)}</p>` : '';
+
+        return `
+          <article class="item-card ${kindClass} ${expClass}">
+            <div class="item-body">
+              <div class="item-meta">
+                <span class="item-date font-num">${escapeHtml(entry.deadline)}</span>
+                ${statusBadge}
+              </div>
+              <h3 class="item-title">${escapeHtml(entry.item)}</h3>
+              ${noteHtml}
+            </div>
+            <div class="item-right">
+              <span class="item-kind-tag">${entry.kind === 'money' ? 'VALUE' : 'TICKET'}</span>
+              <div class="item-val font-num">${valHtml}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderSections() {
+        const container = document.getElementById('sectionsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = state.items.filter(entry => {
+          if (state.category !== 'all' && entry.kind !== state.category) return false;
+          if (state.subCategory !== 'all' && entry.category !== state.subCategory) return false;
+          if (q) {
+            const hay = (entry.item + ' ' + entry.note + ' ' + entry.category).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        const groups = new Map();
+        state.categoryOrder.forEach(cat => {
+          const catItems = filtered.filter(e => e.category === cat);
+          if (catItems.length > 0) {
+            catItems.sort((a, b) => {
+              const aExp = a.diffDays < 0 ? 1 : 0;
+              const bExp = b.diffDays < 0 ? 1 : 0;
+              if (aExp !== bExp) return aExp - bExp;
+              return state.sortBy === 'value' ? (b.numericValue - a.numericValue) : (a.deadlineTs - b.deadlineTs);
+            });
+            groups.set(cat, catItems);
+          }
+        });
+
+        let html = '';
+        groups.forEach((groupItems, catName) => {
+          const isMoneyGroup = groupItems[0].kind === 'money';
+          const groupSum = groupItems.reduce((acc, cur) => acc + cur.numericValue, 0);
+          const sumLabel = isMoneyGroup ? `¥${groupSum.toLocaleString('ja-JP')}` : `${groupSum.toLocaleString('ja-JP')}枚`;
+          const isCollapsed = Boolean(state.collapsedCats[catName]);
+
+          html += `
+            <section class="section-group ${isCollapsed ? 'collapsed' : ''}">
+              <button type="button" class="section-head" data-toggle-section="${escapeHtml(catName)}" aria-expanded="${!isCollapsed}">
+                <span class="section-title-wrap">
+                  <span class="section-en">${isMoneyGroup ? 'Monetary' : 'Vouchers'}</span>
+                  <span class="section-ja">${escapeHtml(catName)}</span>
+                </span>
+                <span class="section-right">
+                  <span class="section-sum font-num">${groupItems.length}件 ・ ${sumLabel}</span>
+                  <svg class="chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
+              </button>
+              <div class="voucher-list">
+                ${groupItems.map(renderItemCard).join('')}
+              </div>
+            </section>
+          `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderAll() {
+        renderSourceBanner();
+        renderHero();
+        renderSubCategories();
+        renderSections();
+      }
+
+      async function fetchFromGas(url, silent) {
+        const icon = document.getElementById('syncIcon');
+        icon.classList.add('spinning');
+        state.isSyncing = true;
+        renderSourceBanner();
+
+        try {
+          const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          if (json.status === 'error') throw new Error(json.message || 'GASエラー');
+
+          const rows = Array.isArray(json.data) ? json.data : [];
+          const parsed = parseGasPayload(rows);
+          state.items = parsed.items;
+          state.categoryOrder = extractCategoryOrder(state.items);
+          state.sheetUpdatedText = parsed.sheetUpdatedText;
+          state.isSample = false;
+          state.updatedAt = json.updatedAt || '';
+
+          safeSetStorage(STORAGE_CACHE, JSON.stringify({
+            items: state.items,
+            categoryOrder: state.categoryOrder,
+            sheetUpdatedText: state.sheetUpdatedText,
+            updatedAt: state.updatedAt
+          }));
+
+          state.isSyncing = false;
+          renderAll();
+          if (!silent) showToast(`スプレッドシートから全 ${state.items.length} 件を同期しました`);
+        } catch (err) {
+          state.isSyncing = false;
+          if (state.items.length === 0) {
+            state.items = getSampleItems();
+            state.categoryOrder = extractCategoryOrder(state.items);
+            state.isSample = true;
+          }
+          renderAll();
+          showToast('同期に失敗しました（URL・公開設定を確認してください）');
+        } finally {
+          icon.classList.remove('spinning');
+        }
+      }
+
+      function init() {
+        (function setupIcons() {
+          const iconHref = document.getElementById('appIconLink').href;
+          document.getElementById('faviconLink').href = iconHref;
+          document.getElementById('brandIconImg').src = iconHref;
+          try {
+            const manifest = {
+              name: 'YUTAI FOLIO',
+              short_name: 'YUTAI FOLIO',
+              display: 'standalone',
+              background_color: '#111216',
+              theme_color: '#111216',
+              icons: [{ src: iconHref, sizes: '180x180', type: 'image/png' }]
+            };
+            const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(manifest))));
+            document.getElementById('manifestLink').href = 'data:application/manifest+json;base64,' + b64;
+          } catch (e) {}
+        })();
+
+        const storedUrl = safeGetStorage(STORAGE_GAS_URL);
+        const savedUrl = (storedUrl !== null && storedUrl !== '') ? storedUrl : (storedUrl === null ? DEFAULT_GAS_URL.trim() : '');
+        const cachedRaw = safeGetStorage(STORAGE_CACHE);
+
+        if (savedUrl && savedUrl.startsWith('https://')) {
+          state.gasUrl = savedUrl;
+          document.getElementById('gasUrlInput').value = savedUrl;
+
+          let loadedFromCache = false;
+          if (cachedRaw) {
+            try {
+              const cached = JSON.parse(cachedRaw);
+              if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+                refreshRelativeDates(cached.items);
+                state.items = cached.items;
+                state.categoryOrder = Array.isArray(cached.categoryOrder) && cached.categoryOrder.length > 0
+                  ? cached.categoryOrder : extractCategoryOrder(cached.items);
+                state.sheetUpdatedText = cached.sheetUpdatedText || '';
+                state.updatedAt = cached.updatedAt || '';
+                state.isSample = false;
+                loadedFromCache = true;
+              }
+            } catch (e) {}
+          }
+          if (!loadedFromCache) {
+            state.items = getSampleItems();
+            state.categoryOrder = extractCategoryOrder(state.items);
+            state.isSample = true;
+          }
+          renderAll();
+          fetchFromGas(savedUrl, loadedFromCache);
+        } else {
+          state.items = getSampleItems();
+          state.categoryOrder = extractCategoryOrder(state.items);
+          state.isSample = true;
+          renderAll();
+        }
+
+        document.getElementById('heroContainer').addEventListener('click', (e) => {
+          const pass = e.target.closest('.wallet-pass');
+          if (!pass) return;
+          const cat = pass.getAttribute('data-wallet-cat');
+          state.subCategory = state.subCategory === cat ? 'all' : cat;
+          renderHero();
+          renderSubCategories();
+          renderSections();
+        });
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          clearSearchBtn.classList.toggle('hidden', !state.search);
+          renderSections();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+          state.search = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          renderSections();
+          searchInput.focus();
+        });
+
+        document.getElementById('sortBtn').addEventListener('click', () => {
+          state.sortBy = state.sortBy === 'deadline' ? 'value' : 'deadline';
+          document.getElementById('sortLabel').textContent = state.sortBy === 'deadline' ? '期限順' : '数値順';
+          renderSections();
+        });
+
+        document.getElementById('categoryTabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-tab');
+          if (!btn) return;
+          state.category = btn.getAttribute('data-category');
+          document.querySelectorAll('.seg-tab').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          renderSubCategories();
+          renderSections();
+        });
+
+        document.getElementById('subcatNav').addEventListener('click', (e) => {
+          const btn = e.target.closest('.subcat-pill');
+          if (!btn) return;
+          state.subCategory = btn.getAttribute('data-subcat');
+          document.querySelectorAll('.subcat-pill').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          renderHero();
+          renderSections();
+        });
+
+        document.getElementById('sectionsContainer').addEventListener('click', (e) => {
+          const head = e.target.closest('.section-head');
+          if (!head) return;
+          const catName = head.getAttribute('data-toggle-section');
+          if (!catName) return;
+          state.collapsedCats[catName] = !state.collapsedCats[catName];
+          const sec = head.closest('.section-group');
+          if (sec) {
+            sec.classList.toggle('collapsed', Boolean(state.collapsedCats[catName]));
+            head.setAttribute('aria-expanded', String(!state.collapsedCats[catName]));
+          }
+        });
+
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => {
+          scrollTopBtn.classList.toggle('visible', window.scrollY > 320);
+        }, { passive: true });
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        const modal = document.getElementById('settingsModal');
+        const openModal = () => modal.classList.add('open');
+        const closeModal = () => modal.classList.remove('open');
+
+        document.getElementById('syncBtn').addEventListener('click', () => {
+          if (state.gasUrl) fetchFromGas(state.gasUrl, false);
+          else { showToast('右上の歯車からGASのURLを設定してください'); openModal(); }
+        });
+        document.getElementById('settingsBtn').addEventListener('click', openModal);
+        document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+        document.getElementById('saveGasBtn').addEventListener('click', () => {
+          const url = document.getElementById('gasUrlInput').value.trim();
+          if (!url.startsWith('https://')) { showToast('https:// から始まるGASのURLを入力してください'); return; }
+          state.gasUrl = url;
+          safeSetStorage(STORAGE_GAS_URL, url);
+          closeModal();
+          fetchFromGas(url, false);
+        });
+
+        document.getElementById('useSampleBtn').addEventListener('click', () => {
+          state.gasUrl = '';
+          safeSetStorage(STORAGE_GAS_URL, '');
+          safeSetStorage(STORAGE_CACHE, '');
+          document.getElementById('gasUrlInput').value = '';
+          state.items = getSampleItems();
+          state.categoryOrder = extractCategoryOrder(state.items);
+          state.isSample = true;
+          state.sheetUpdatedText = '';
+          state.updatedAt = '';
+          state.subCategory = 'all';
+          closeModal();
+          renderAll();
+          showToast('サンプルデータに切り替えました');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
