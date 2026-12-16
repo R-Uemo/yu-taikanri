@@ -1,0 +1,10 @@
+{
+  "name": "株主優待 — YUTAI FOLIO",
+  "short_name": "株主優待",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111216",
+  "theme_color": "#111216",
+  "icons": [{ "src": "icon.png", "sizes": "128x128", "type": "image/png", "purpose": "any" }]
+}
